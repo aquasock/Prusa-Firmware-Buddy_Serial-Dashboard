@@ -40,6 +40,7 @@ if(BOARD IN_LIST BUDDY_BOARDS)
             lang.cpp
             language_eeprom.cpp
             lfn.cpp
+            m117_message.cpp
             marlin_client.cpp
             marlin_log_component.cpp
             marlin_print_preview.cpp

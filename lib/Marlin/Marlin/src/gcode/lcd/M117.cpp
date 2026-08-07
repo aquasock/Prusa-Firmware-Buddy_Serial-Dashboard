@@ -23,7 +23,7 @@
 #include "../gcode.h"
 #include "../../lcd/ultralcd.h"
 
-#include <feature/print_status_message/print_status_message_mgr.hpp>
+#include <common/m117_message.hpp>
 
 /** \addtogroup G-Codes
  * @{
@@ -46,9 +46,9 @@
  */
 void GcodeSuite::M117() {
     if (parser.string_arg && parser.string_arg[0]) {
-        print_status_message().show_temporary<PrintStatusMessage::custom>({ std::shared_ptr<const char[]>(strdup(parser.string_arg), [](char *str) { free(str); }) });
+        m117_message::set(parser.string_arg);
     } else {
-        print_status_message().clear_temporary();
+        m117_message::clear();
     }
 }
 

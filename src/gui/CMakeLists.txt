@@ -88,7 +88,7 @@ if(HAS_CRASH_DETECTION)
 endif()
 
 if(HAS_SERIAL_PRINT)
-  target_sources(firmware PRIVATE screen_printing_serial.cpp)
+  target_sources(firmware PRIVATE m117/window_m117_text.cpp screen_printing_serial.cpp)
 endif()
 
 if(TRANSLATIONS_ENABLED)
