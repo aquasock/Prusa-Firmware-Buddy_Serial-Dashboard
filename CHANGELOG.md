@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The project follows Semantic Versioning.
 
 ---
+## [0.2.1]
+
+### Fixes
+
+* Corrected vertical alignment of M117 punctuation and glyphs with descenders.
+* M117 bitmap glyphs now share the Hack font baseline instead of being vertically centered individually.
+
+### Changed
+
+* Serial-printing screen header now identifies the firmware UI as `Serial Dashboard v0.2.1`.
 
 ## [0.2.0] - 2026-08-07
 
