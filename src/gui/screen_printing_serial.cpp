@@ -20,41 +20,38 @@
 // namespace
 namespace {
 
-    constexpr uint16_t dashboard_height = 138;
-    constexpr uint16_t dashboard_margin = 16;
+constexpr uint16_t dashboard_height = 138;
+constexpr uint16_t dashboard_margin = 16;
 
-    // WindowM117Text adds another 6 px of internal padding, giving the text
-    // an effective 16 px margin from each side of the display.
-    constexpr uint16_t m117_side_margin = 10;
-    constexpr uint16_t m117_y_offset = 0;
-    constexpr uint16_t m117_height = 74;
+// WindowM117Text adds another 6 px of internal padding, giving the text
+// an effective 16 px margin from each side of the display.
+constexpr uint16_t m117_side_margin = 10;
+constexpr uint16_t m117_y_offset = 0;
+constexpr uint16_t m117_height = 74;
 
-    constexpr uint16_t progress_bar_y_offset = 76;
-    constexpr uint16_t progress_bar_height = 8;
+constexpr uint16_t progress_bar_y_offset = 76;
+constexpr uint16_t progress_bar_height = 8;
 
-    // The bottom row contains elapsed time, progress percentage, and remaining time.
-    constexpr uint16_t status_y_offset = 84;
-    constexpr uint16_t status_height = 53;
+// The bottom row contains elapsed time, progress percentage, and remaining time.
+constexpr uint16_t status_y_offset = 84;
+constexpr uint16_t status_height = 53;
 
-    constexpr uint16_t side_status_width = 136;
-    constexpr uint16_t progress_column_width = 160;
+constexpr uint16_t side_status_width = 136;
+constexpr uint16_t progress_column_width = 160;
 
-    constexpr uint16_t left_status_x = dashboard_margin;
-    constexpr uint16_t progress_column_x = 160;
-    constexpr uint16_t right_status_x =
-    GuiDefaults::ScreenWidth - dashboard_margin - side_status_width;
+constexpr uint16_t left_status_x = dashboard_margin;
+constexpr uint16_t progress_column_x = 160;
+constexpr uint16_t right_status_x = GuiDefaults::ScreenWidth - dashboard_margin - side_status_width;
 
-    constexpr uint16_t elapsed_label_width = 64;
-    constexpr uint16_t elapsed_value_width =
-    side_status_width - elapsed_label_width;
+constexpr uint16_t elapsed_label_width = 64;
+constexpr uint16_t elapsed_value_width = side_status_width - elapsed_label_width;
 
-    constexpr uint16_t remaining_label_width = 82;
-    constexpr uint16_t remaining_value_width =
-    side_status_width - remaining_label_width;
+constexpr uint16_t remaining_label_width = 82;
+constexpr uint16_t remaining_value_width = side_status_width - remaining_label_width;
 
-    static_assert(
-        status_y_offset + status_height <= dashboard_height,
-        "Serial dashboard exceeds the original serial-printing image area");
+static_assert(
+    status_y_offset + status_height <= dashboard_height,
+    "Serial dashboard exceeds the original serial-printing image area");
 
 } // namespace
 
@@ -62,64 +59,64 @@ screen_printing_serial_data_t::screen_printing_serial_data_t()
     : ScreenPrintingModel(_(caption))
 
     , m117_text(
-        this,
-        Rect16(
-            m117_side_margin,
-            GuiDefaults::RectScreenBody.Top() + m117_y_offset,
-               GuiDefaults::ScreenWidth - 2 * m117_side_margin,
-               m117_height))
+          this,
+          Rect16(
+              m117_side_margin,
+              GuiDefaults::RectScreenBody.Top() + m117_y_offset,
+              GuiDefaults::ScreenWidth - 2 * m117_side_margin,
+              m117_height))
 
     , progress_percent(
-        this,
-        Rect16(
-            progress_column_x,
-            GuiDefaults::RectScreenBody.Top() + status_y_offset,
-               progress_column_width,
-               status_height))
+          this,
+          Rect16(
+              progress_column_x,
+              GuiDefaults::RectScreenBody.Top() + status_y_offset,
+              progress_column_width,
+              status_height))
 
     , print_progress(
-        this,
-        Rect16(
-            dashboard_margin,
-            GuiDefaults::RectScreenBody.Top() + progress_bar_y_offset,
-               GuiDefaults::ScreenWidth - 2 * dashboard_margin,
-               progress_bar_height))
+          this,
+          Rect16(
+              dashboard_margin,
+              GuiDefaults::RectScreenBody.Top() + progress_bar_y_offset,
+              GuiDefaults::ScreenWidth - 2 * dashboard_margin,
+              progress_bar_height))
 
     , elapsed_label(
-        this,
-        Rect16(
-            left_status_x,
-            GuiDefaults::RectScreenBody.Top() + status_y_offset,
-               elapsed_label_width,
-               status_height),
-               is_multiline::no)
+          this,
+          Rect16(
+              left_status_x,
+              GuiDefaults::RectScreenBody.Top() + status_y_offset,
+              elapsed_label_width,
+              status_height),
+          is_multiline::no)
 
     , elapsed_value(
-        this,
-        Rect16(
-            left_status_x + elapsed_label_width,
-            GuiDefaults::RectScreenBody.Top() + status_y_offset,
-               elapsed_value_width,
-               status_height),
-               is_multiline::no)
+          this,
+          Rect16(
+              left_status_x + elapsed_label_width,
+              GuiDefaults::RectScreenBody.Top() + status_y_offset,
+              elapsed_value_width,
+              status_height),
+          is_multiline::no)
 
     , remaining_label(
-        this,
-        Rect16(
-            right_status_x,
-            GuiDefaults::RectScreenBody.Top() + status_y_offset,
-               remaining_label_width,
-               status_height),
-               is_multiline::no)
+          this,
+          Rect16(
+              right_status_x,
+              GuiDefaults::RectScreenBody.Top() + status_y_offset,
+              remaining_label_width,
+              status_height),
+          is_multiline::no)
 
     , remaining_value(
-        this,
-        Rect16(
-            right_status_x + remaining_label_width,
-            GuiDefaults::RectScreenBody.Top() + status_y_offset,
-               remaining_value_width,
-               status_height),
-               is_multiline::no)
+          this,
+          Rect16(
+              right_status_x + remaining_label_width,
+              GuiDefaults::RectScreenBody.Top() + status_y_offset,
+              remaining_value_width,
+              status_height),
+          is_multiline::no)
 
     , last_tick(0)
     , connection(connection_state_t::connected)

@@ -6,9 +6,9 @@ from PIL import Image, ImageDraw, ImageFont
 FONT_PATH = Path("utils/m117/Hack-Regular.ttf")
 OUTPUT_PATH = Path("src/gui/m117/hack_font.hpp")
 
-CELL_W = 14
-CELL_H = 27
-FONT_SIZE = 22
+CELL_W = 16
+CELL_H = 31
+FONT_SIZE = 25
 
 FIRST_CHAR = 32
 LAST_CHAR = 126

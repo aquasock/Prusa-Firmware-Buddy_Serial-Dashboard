@@ -12,7 +12,7 @@
 
 namespace {
 
-constexpr uint16_t horizontal_padding = 2;
+constexpr uint16_t horizontal_padding = 6;
 constexpr uint16_t vertical_padding = 2;
 
 struct Line {
