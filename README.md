@@ -1,119 +1,169 @@
-# Buddy
-This repository includes source code and firmware releases for the Original Prusa 3D printers based on the 32-bit ARM microcontrollers.
+# Prusa-Firmware-Buddy_Serial-Dashboard
 
-The currently supported models are:
-- Original Prusa MINI/MINI+
-- Original Prusa MK3.5
-- Original Prusa MK3.9
-- Original Prusa MK4
-- Original Prusa XL
-- Prusa CORE One
+A lightweight enhancement to **Prusa Firmware Buddy** that replaces the static serial-printing image with a native dashboard powered entirely by the standard **M117** and **M73** G-code commands.
 
-## Getting Started
+The goal of this project is to improve the serial-printing experience while preserving the look, behavior, and design philosophy of the original Prusa interface.
 
-### Requirements
+---
 
-- Python 3.8 or newer
-- system installation of Python's `requests` package (use either pip or your system package manager)
+## Features
 
-### Cloning this repository
+* Native serial-printing dashboard
+* Two-line monospace M117 message display
+* Standard M73 progress integration
+* Native Buddy progress bar
+* Numeric progress percentage
+* Elapsed print time
+* Remaining print time
+* Preserves the original Prusa header, footer, and control buttons
+* Tested on physical hardware
 
-Run `git clone https://github.com/prusa3d/Prusa-Firmware-Buddy.git`.
+---
 
-### Building (on all platforms, without an IDE)
+## Compatibility
 
-Run `python utils/build.py`. The binaries are then going to be stored under `./build/products`.
+### Base firmware
 
-- Without any arguments, it will build a release version of the firmware for all supported printers and bootloader settings.
-- Use `--build-type` to select build configurations to be built (`debug`, `release`).
-- Use `--preset` to select for which printers the firmware should be built.
-- By default, it will build the firmware in "prerelease mode" set to `beta`. You can change the prerelease using `--prerelease alpha`, or use `--final` to build a final version of the firmware.
-- Use `--host-tools` to include host tools in the build
-- Find more options using the `--help` flag!
+* Prusa-Firmware-Buddy 6.6.3
 
-#### Examples:
+### Hardware tested
 
-Build the firmware for MINI and XL in `debug` mode:
+* Prusa CORE One
 
-```bash
-python utils/build.py --preset mini,xl --build-type debug
+### Host software tested
+
+* OctoPrint
+
+### Supported G-code
+
+* M117
+* M73
+
+The implementation intentionally follows the standard behavior expected by common host software.
+
+---
+
+## Building
+
+This project uses the standard Prusa Firmware Buddy build system.
+
+Clone this repository and follow the normal Prusa Firmware Buddy build procedure. No additional build steps are required.
+
+---
+
+## Installation
+
+1. Build the firmware.
+2. Flash the printer.
+3. Start a serial print from a supported host.
+
+---
+
+## Dashboard Layout
+
+The dashboard occupies only the space previously used by the stock serial-printing image.
+
+```
++--------------------------------------------+
+
+M117 Status Message
+(two-line monospace display)
+
+              42%
+
+█████████████████████░░░░░░░░
+
+Elapsed            Remaining
+01:23              02:41
+
++--------------------------------------------+
 ```
 
-Build the firmware for MINI using a custom version of gcc-arm-none-eabi (available in `$PATH`) and use `Make` instead of `Ninja` (not recommended):
+The original Prusa header, footer, and control buttons remain unchanged.
 
-```bash
-python utils/build.py --preset mini --toolchain cmake/AnyGccArmNoneEabi.cmake --generator 'Unix Makefiles'
+---
+
+## How It Works
+
+```
+Host (OctoPrint)
+
+      │
+
+  M117      M73
+
+      │
+
+Prusa Firmware Buddy
+
+      │
+
+Serial Dashboard
 ```
 
-#### Windows 10 troubleshooting
+The dashboard combines:
 
-If you have python installed and in your PATH but still getting cmake error `Python3 not found.` Try running python and python3 from cmd. If one of it opens Microsoft Store instead of either opening python interpreter or complaining `'python3' is not recognized as an internal or external command,
-operable program or batch file.` Open `manage app execution aliases` and disable `App Installer` association with `python.exe` and `python3.exe`.
+* standard M117 messages
+* standard M73 progress updates
+* existing Buddy progress widgets
+* existing Buddy print-time calculations
 
-### Development
+No proprietary host extensions are required.
 
-The build process of this project is driven by CMake and `build.py` is just a high-level wrapper around it. As most modern IDEs support some kind of CMake integration, it should be possible to use almost any editor for development. Below are some documents describing how to setup some popular text editors.
+---
 
-- [Visual Studio Code](doc/editor/vscode.md)
-- [Vim](doc/editor/vim.md)
-- [Eclipse, STM32CubeIDE](doc/editor/stm32cubeide.md)
-- [Other LSP-based IDEs (Atom, Sublime Text, ...)](doc/editor/lsp-based-ides.md)
+## Testing
 
-#### Contributing
+Every release is validated using:
 
-If you want to contribute to the codebase, please read the [Contribution Guidelines](doc/contributing.md).
+* clean build
+* firmware flash
+* physical printer testing
+* the regression G-code in `examples/serial_dashboard_regression.gcode`
 
-#### XL and Puppies
+---
 
-With the XL, the situation gets a bit more complex. The firmware of XLBuddy contains firmwares for the puppies (Dwarf and Modularbed) to flash them when necessary. We support several ways of dealing with those firmwares when developing:
+## Known Limitations
 
-1. Build Dwarf/Modularbed firmware automatically and flash it on startup by XLBuddy (the default)
-    - The Dwarf & ModularBed firmware will be built from this repo.
-    - The puppies are going to be flashed on startup by the XLBuddy. The puppies have to be running the [Puppy Bootloader](http://github.com/prusa3d/Prusa-Bootloader-Puppy).
+Current limitations include:
 
-2. Use pre-built Dwarf/Modularbed firmware and flash it on startup by xlBuddy
-    - Specify the location of the .bin file with `DWARF_BINARY_PATH`/`MODULARBED_BINARY_PATH`.
-    - For example
-    ```
-    cmake .. --preset xl_release_boot -DDWARF_BINARY_PATH=/Downloads/dwarf-4.4.0-boot.bin
-    ```
+* ASCII-only M117 renderer
+* Two-line M117 display
+* USB printing continues to use the standard Buddy printing screen
 
-3. Do not include any puppy firmware, and do not flash the puppies by XLBuddy.
-    ```
-    -DENABLE_PUPPY_BOOTLOAD=NO
-    ```
-    - With the `ENABLE_PUPPY_BOOTLOAD` set to false, the project will disable Puppy flashing & interaction with Puppy bootloaders.
-    - It is up to you to flash the correct firmware to the puppies (noboot variant).
+These limitations are intentional for the initial release and help preserve compatibility with existing host software.
 
-5. Keep bootloaders but do not write firmware on boot.
-    ```
-    -DPUPPY_SKIP_FLASH_FW=YES
-    ```
-    - With the `PUPPY_SKIP_FLASH_FW` set to true, the project will disable Puppy flashing on boot.
-    - You can keep other puppies that are not debugged in the same state as before.
-    - Use puppy build config with bootloaders (e.g. `xl-dwarf_debug_boot`) on one or more puppies.
-    - Recommend breakpoint at the end of `puppy_task_body()` to prevent buddy from resetting the puppy immediately when puppy stops on breakpoint.
+---
 
-See /ProjectOptions.cmake for more information about those cache variables.
+## AI-assisted Development
 
-#### Running tests
-See the detailed testing guide in our [comprehensive testing guide].
+Development of this project has been assisted by OpenAI ChatGPT for architecture discussions, implementation ideas, debugging, documentation, and code review.
 
-[comprehensive testing guide]: tests/unit/README.md
+AI-generated output is treated as draft engineering input. Every released change is reviewed, built, flashed, and validated on physical hardware by the project maintainer before release.
 
-## Flashing Custom Firmware
-
-To install custom firmware, you have to break the appendix on the board. Learn how to in the following article https://help.prusa3d.com/article/zoiw36imrs-flashing-custom-firmware.
-
-## Feedback
-
-- [Feature Requests from Community](https://github.com/prusa3d/Prusa-Firmware-Buddy/labels/feature%20request)
-
-## Credits
-
-- [Marlin](https://marlinfw.org/) - 3D printing core driver
-- [Klipper](https://www.klipper3d.org/) - input shaper code based on Klipper
+---
 
 ## License
 
-The firmware source code is licensed under the GNU General Public License v3.0 and the graphics and design are licensed under Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0). Fonts are licensed under different license (see [LICENSE](LICENSE.md)).
+This repository is a fork of Prusa Firmware Buddy.
+
+Please refer to the upstream project for licensing information.
+
+The bundled Hack font is distributed under its own license:
+
+```
+utils/m117/LICENSE-Hack.md
+```
+
+---
+
+## Acknowledgements
+
+This project builds upon the work of:
+
+* Prusa Research
+* The Marlin Project
+* The OctoPrint community
+* The Hack font project
+
+Thank you to everyone who contributes to open-source firmware and 3D printing.
