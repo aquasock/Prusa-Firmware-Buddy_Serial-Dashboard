@@ -6,6 +6,27 @@ The project follows Semantic Versioning.
 
 ---
 
+## [0.2.0] - 2026-08-07
+
+### Added
+* Larger two-line M117 display
+* Progress bar repositioned
+* Large centered percentage
+* Inline elapsed/remaining times
+* Consistent dashboard margins
+
+### Fixes
+* Corrected live time refresh
+
+### Compatibility
+
+* Based on Prusa Firmware Buddy 6.6.3
+* Compatible with standard M117
+* Compatible with standard M73
+* Tested with OctoPrint
+
+
+
 ## [0.1.0] - 2026-08-07
 
 ### Added
