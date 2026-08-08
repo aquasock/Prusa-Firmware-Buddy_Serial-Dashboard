@@ -6,8 +6,8 @@ The goal of this project is to improve the serial-printing experience while pres
 
 ---
 
-![Serial Dashboard During Print](docs/images/demo1.png)
-![Serial Dashboard During Print](docs/images/demo2.png)
+![Serial Dashboard During Print](docs/images/demo1.jpg)
+![Serial Dashboard During Print](docs/images/demo2.jpg)
 
 ## Features
 
