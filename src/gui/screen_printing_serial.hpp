@@ -13,7 +13,7 @@
 #include <cstdint>
 
 class screen_printing_serial_data_t : public ScreenPrintingModel {
-    static constexpr const char *caption = N_("SERIAL PRINTING");
+    static constexpr const char *caption = N_("Serial Dashboard v0.2.1");
 
     WindowM117Text m117_text;
     WindowNumbPrintProgress progress_percent;
