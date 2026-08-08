@@ -2,8 +2,7 @@
 
 A lightweight enhancement to **Prusa Firmware Buddy** that replaces the static serial-printing image with a native dashboard powered entirely by the standard **M117** and **M73** G-code commands.
 
-The goal of this project is to improve the serial-printing experience while preserving the look, behavior, and design philosophy of the original Prusa interface.
-
+The goal of this project is to improve the serial-printing experience while preserving the look, behavior, and design philosophy of the original Prusa interface. The firmware was developed and tested on a stock Prusa CORE One printer.
 ---
 
 ![Serial Dashboard During Print](docs/images/demo1.jpg)
