@@ -90,7 +90,7 @@ Host (OctoPrint)
 
       │
 
-  M117      M73
+M117 and M73
 
       │
 
@@ -151,9 +151,8 @@ Please refer to the upstream project for licensing information.
 
 The bundled Hack font is distributed under its own license:
 
-```
+
 utils/m117/LICENSE-Hack.md
-```
 
 ---
 
