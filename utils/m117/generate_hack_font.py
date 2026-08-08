@@ -20,23 +20,32 @@ def render_glyph(font, char):
     image = Image.new("L", (CELL_W, CELL_H), 0)
     draw = ImageDraw.Draw(image)
 
+    ascent, descent = font.getmetrics()
+
+    # Center the font's full ascent/descent box vertically inside the cell.
+    # Every glyph shares this same baseline.
+    font_height = ascent + descent
+    baseline_y = (CELL_H - font_height) // 2 + ascent
+
     left, top, right, bottom = draw.textbbox(
         (0, 0),
         char,
         font=font,
+        anchor="ls",
     )
 
     glyph_w = right - left
-    glyph_h = bottom - top
 
+    # Monospace cell: center horizontally, but preserve the font baseline
+    # vertically so punctuation and descenders render correctly.
     x = (CELL_W - glyph_w) // 2 - left
-    y = (CELL_H - glyph_h) // 2 - top
 
     draw.text(
-        (x, y),
+        (x, baseline_y),
         char,
         font=font,
         fill=255,
+        anchor="ls",
     )
 
     rows = []
