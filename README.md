@@ -6,6 +6,9 @@ The goal of this project is to improve the serial-printing experience while pres
 
 ---
 
+![Serial Dashboard During Print](docs/images/demo1.png)
+![Serial Dashboard During Print](docs/images/demo2.png)
+
 ## Features
 
 * Native serial-printing dashboard
