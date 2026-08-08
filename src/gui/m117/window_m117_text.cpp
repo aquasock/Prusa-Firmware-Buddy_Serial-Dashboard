@@ -75,6 +75,8 @@ void WindowM117Text::unconditionalDraw() {
         return;
     }
 
+    // Keep M117 rendering fixed-column and limited to two physical lines.
+    // Hard wrapping preserves spacing used by host-generated status text.
     std::array<Line, 2> lines {};
 
     const size_t allowed_rows = std::min<size_t>(
