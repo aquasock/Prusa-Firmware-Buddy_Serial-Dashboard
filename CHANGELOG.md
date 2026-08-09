@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The project follows Semantic Versioning.
 
 ---
+
+## [0.4.0]
+
+### Added
+
+* Added current and total layer display to the Serial Dashboard.
+* Added support for `M117 SD_TOTAL_LAYERS <count>` metadata.
+* Added support for `M117 SD_LAYER <layer>` metadata.
+* Layer metadata updates do not replace the visible M117 status message.
+* Added automatic dashboard-state reset when a new serial print begins.
+
+### Changed
+
+* Added a small visual gap between the progress bar and the bottom status widgets.
+* Updated the serial-printing header to display `Serial Dashboard v0.4.0`.
+
+### Compatibility
+
+* Documented OrcaSlicer configuration using `total_layer_count` and `layer_num`.
+* Existing standard M117 behavior remains unchanged for all messages that do not use the Serial Dashboard metadata prefixes.
+
+### Validation
+
+* Validated layer metadata using synthetic G-code and a real OrcaSlicer-generated print.
+* Verified layer progress from first layer through final layer.
+* Verified serial-print state reset across consecutive prints without rebooting.
+* Verified M117, M73, Remaining, ETA, M151 chamber lighting, and M150 RGB status-bar behavior on physical Prusa CORE One hardware.
+
+
+
 ## [0.3.1]
 
 ### Added

@@ -83,10 +83,10 @@ The dashboard uses the area normally occupied by the stock serial-printing conte
 |  M117 STATUS MESSAGE                       |
 |  SECOND LINE OF MESSAGE                    |
 |                                            |
-|                         Remaining  02:41    |
-|  Elapsed 01:23    42%   ETA        3:52 PM |
+|  Elapsed 01:23    %    Remaining  02:41    |
+|  Layer   84/250        ETA         3:52 PM |
 |                                            |
-|  ███████████████████████░░░░░░░░░░░░      |
+|  ███████████████████████░░░░░░░░░░░░       |
 |                                            |
 |           [ PAUSE ]    [ STOP ]            |
 +--------------------------------------------+
@@ -193,6 +193,40 @@ For full serial control:
 Leaving the native automatic lighting features enabled is safe, but Buddy may continue to change lighting according to its normal printer-state logic.
 
 ---
+
+### Layer Progress
+
+Serial Dashboard can display current and total layer count using two lightweight M117 metadata messages:
+
+```gcode
+M117 SD_TOTAL_LAYERS 250
+M117 SD_LAYER 84
+```
+
+These two exact prefixes are treated as Serial Dashboard metadata and do not replace the normal visible M117 status message.
+
+All other M117 messages continue to be displayed normally.
+
+For OrcaSlicer, add the following to **Machine start G-code**:
+
+```gcode
+M117 SD_TOTAL_LAYERS {total_layer_count}
+M117 SD_LAYER 1
+```
+
+Add the following to **After layer change G-code**:
+
+```gcode
+M117 SD_LAYER {layer_num + 1}
+```
+
+The dashboard will then display:
+
+```text
+Layer 84/250
+```
+
+This metadata convention is intentionally low risk. On firmware that does not understand the Serial Dashboard metadata prefixes, the commands behave as ordinary M117 messages and have no printer-control side effects.
 
 ## Testing
 
