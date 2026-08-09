@@ -98,7 +98,7 @@ void PrusaGcodeSuite::M150() {
  *#### Usage
  *
  *    M151 [ R | B | G | W | H | S | V | D | T ]
- * - `W` - White intensity from 0 to 255
+ *
  *#### Parameters
  *
  * RGB color space
