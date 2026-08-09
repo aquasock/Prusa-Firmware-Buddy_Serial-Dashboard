@@ -13,6 +13,10 @@ struct Snapshot {
     std::array<char, buffer_size> text {};
     uint32_t revision = 0;
 
+    uint32_t current_layer = 0;
+    uint32_t total_layers = 0;
+    uint32_t metadata_revision = 0;
+
     bool empty() const {
         return text[0] == '\0';
     }
@@ -23,6 +27,15 @@ void set(const char *text);
 
 /// Clear the current M117 text.
 void clear();
+
+/// Set the current layer reported by the host.
+void set_current_layer(uint32_t layer);
+
+/// Set total layer count and reset current layer.
+void set_total_layers(uint32_t layers);
+
+/// Clear host-provided layer metadata.
+void clear_layer_metadata();
 
 /// Return a thread-safe copy of the current M117 state.
 Snapshot get();

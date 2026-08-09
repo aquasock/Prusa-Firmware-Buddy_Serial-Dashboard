@@ -92,6 +92,7 @@
 #include "app_metrics.h"
 #include "media_prefetch_instance.hpp"
 #include <common/sensor_data.hpp>
+#include <common/m117_message.hpp>
 
 #include <option/has_leds.h>
 
@@ -1408,6 +1409,17 @@ bool printer_paused_extended() {
 void serial_print_start() {
     server.print_state = State::SerialPrintInit;
     print_state = {};
+
+    // Reset serial-print progress state so the new print never inherits
+    // dashboard values from the previous job.
+    marlin_vars().sd_percent_done = 0;
+    marlin_vars().print_duration = 0;
+    marlin_vars().time_to_end = TIME_TO_END_INVALID;
+    marlin_vars().time_to_pause = TIME_TO_END_INVALID;
+    marlin_vars().print_end_time = TIMESTAMP_INVALID;
+
+    m117_message::set("SERIAL PRINTING");
+    m117_message::clear_layer_metadata();
 }
 #endif
 

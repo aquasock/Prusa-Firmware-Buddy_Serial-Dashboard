@@ -39,6 +39,29 @@ void clear() {
     ++current_message.revision;
 }
 
+void set_current_layer(uint32_t layer) {
+    std::scoped_lock lock(message_mutex);
+
+    current_message.current_layer = layer;
+    ++current_message.metadata_revision;
+}
+
+void set_total_layers(uint32_t layers) {
+    std::scoped_lock lock(message_mutex);
+
+    current_message.total_layers = layers;
+    current_message.current_layer = 0;
+    ++current_message.metadata_revision;
+}
+
+void clear_layer_metadata() {
+    std::scoped_lock lock(message_mutex);
+
+    current_message.current_layer = 0;
+    current_message.total_layers = 0;
+    ++current_message.metadata_revision;
+}
+
 Snapshot get() {
     std::scoped_lock lock(message_mutex);
     return current_message;

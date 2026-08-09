@@ -24,6 +24,8 @@
 #include "../../lcd/ultralcd.h"
 
 #include <common/m117_message.hpp>
+#include <charconv>
+#include <cstring>
 
 /** \addtogroup G-Codes
  * @{
@@ -44,12 +46,61 @@
  *
  *    M117 Hello World ; Displays on LCD the message "Hello World"
  */
+
+namespace {
+
+    bool parse_metadata_value(
+        const char *text,
+        const char *prefix,
+        uint32_t &value) {
+
+        const size_t prefix_length = std::strlen(prefix);
+
+        if (std::strncmp(text, prefix, prefix_length) != 0) {
+            return false;
+        }
+
+        const char *first = text + prefix_length;
+        const char *last = first + std::strlen(first);
+
+        if (first == last) {
+            return false;
+        }
+
+        const auto result = std::from_chars(first, last, value);
+
+        return result.ec == std::errc {}
+        && result.ptr == last
+        && value > 0;
+        }
+
+} // namespace
+
 void GcodeSuite::M117() {
-    if (parser.string_arg && parser.string_arg[0]) {
-        m117_message::set(parser.string_arg);
-    } else {
+    if (!parser.string_arg || !parser.string_arg[0]) {
         m117_message::clear();
+        return;
     }
+
+    uint32_t value;
+
+    if (parse_metadata_value(
+        parser.string_arg,
+        "SD_TOTAL_LAYERS ",
+        value)) {
+        m117_message::set_total_layers(value);
+    return;
+        }
+
+        if (parse_metadata_value(
+            parser.string_arg,
+            "SD_LAYER ",
+            value)) {
+            m117_message::set_current_layer(value);
+        return;
+            }
+
+            m117_message::set(parser.string_arg);
 }
 
 /** @}*/

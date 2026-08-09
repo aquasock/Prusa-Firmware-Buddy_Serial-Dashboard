@@ -10,6 +10,7 @@
 #include "time_tools.hpp"
 #include <common/m117_message.hpp>
 #include <serial_printing.hpp>
+#include <inttypes.h>
 
 #if ENABLED(CRASH_RECOVERY)
     #include "../Marlin/src/feature/prusa/crash_recovery.hpp"
@@ -35,8 +36,11 @@ constexpr uint16_t progress_bar_height = 8;
 
 // The bottom area contains elapsed time, progress percentage,
 // remaining time, and estimated completion time.
-constexpr uint16_t status_y_offset = 84;
-constexpr uint16_t status_height = 53;
+constexpr uint16_t status_y_offset = 86;
+constexpr uint16_t status_height = 51;
+
+constexpr uint16_t progress_percent_y_offset = 84;
+constexpr uint16_t progress_percent_height = 53;
 
 constexpr uint16_t side_status_width = 136;
 constexpr uint16_t progress_column_width = 160;
@@ -55,6 +59,11 @@ constexpr uint16_t right_status_row_height = status_height / 2;
 
 constexpr uint16_t eta_label_width = 36;
 constexpr uint16_t eta_value_width = side_status_width - eta_label_width;
+
+constexpr uint16_t left_status_row_height = status_height / 2;
+
+constexpr uint16_t layer_label_width = 48;
+constexpr uint16_t layer_value_width = side_status_width - layer_label_width;
 
 static_assert(
     status_y_offset + status_height <= dashboard_height,
@@ -77,9 +86,9 @@ screen_printing_serial_data_t::screen_printing_serial_data_t()
           this,
           Rect16(
               progress_column_x,
-              GuiDefaults::RectScreenBody.Top() + status_y_offset,
+              GuiDefaults::RectScreenBody.Top() + progress_percent_y_offset,
               progress_column_width,
-              status_height))
+              progress_percent_height))
 
     , print_progress(
           this,
@@ -95,7 +104,7 @@ screen_printing_serial_data_t::screen_printing_serial_data_t()
               left_status_x,
               GuiDefaults::RectScreenBody.Top() + status_y_offset,
               elapsed_label_width,
-              status_height),
+              left_status_row_height),
           is_multiline::no)
 
     , elapsed_value(
@@ -104,7 +113,29 @@ screen_printing_serial_data_t::screen_printing_serial_data_t()
               left_status_x + elapsed_label_width,
               GuiDefaults::RectScreenBody.Top() + status_y_offset,
               elapsed_value_width,
-              status_height),
+              left_status_row_height),
+          is_multiline::no)
+
+    , layer_label(
+          this,
+          Rect16(
+              left_status_x,
+              GuiDefaults::RectScreenBody.Top()
+                  + status_y_offset
+                  + left_status_row_height,
+              layer_label_width,
+              status_height - left_status_row_height),
+          is_multiline::no)
+
+    , layer_value(
+          this,
+          Rect16(
+              left_status_x + layer_label_width,
+              GuiDefaults::RectScreenBody.Top()
+                  + status_y_offset
+                  + left_status_row_height,
+              layer_value_width,
+              status_height - left_status_row_height),
           is_multiline::no)
 
     , remaining_label(
@@ -183,10 +214,21 @@ screen_printing_serial_data_t::screen_printing_serial_data_t()
     strlcpy(elapsed_text.data(), "--:--", elapsed_text.size());
     strlcpy(remaining_text.data(), "--:--", remaining_text.size());
     strlcpy(eta_text.data(), "--:--", eta_text.size());
+    strlcpy(layer_text.data(), "--/--", layer_text.size());
 
     elapsed_value.SetText(string_view_utf8::MakeRAM(elapsed_text.data()));
     remaining_value.SetText(string_view_utf8::MakeRAM(remaining_text.data()));
     eta_value.SetText(string_view_utf8::MakeRAM(eta_text.data()));
+    layer_value.SetText(
+        string_view_utf8::MakeRAM(layer_text.data()));
+
+    layer_label.SetText(_("Layer"));
+    layer_label.set_font(Font::small);
+    layer_label.SetAlignment(Align_t::Center());
+
+    layer_value.set_font(Font::small);
+    layer_value.SetAlignment(Align_t::Center());
+
     SetButtonIconAndLabel(BtnSocket::Right, BtnRes::Disconnect, LabelRes::Stop);
 }
 
@@ -221,6 +263,41 @@ void screen_printing_serial_data_t::windowEvent(window_t *sender, GUI_event_t ev
             m117_text_buffer = snapshot.text;
 
             m117_text.SetText(m117_text_buffer.data());
+        }
+
+        if (snapshot.metadata_revision != layer_metadata_revision) {
+            layer_metadata_revision = snapshot.metadata_revision;
+
+            if (
+                snapshot.current_layer > 0
+                && snapshot.total_layers > 0) {
+
+                snprintf(
+                    layer_text.data(),
+                    layer_text.size(),
+                    "%" PRIu32 "/%" PRIu32,
+                    snapshot.current_layer,
+                    snapshot.total_layers);
+
+            } else if (snapshot.total_layers > 0) {
+
+                snprintf(
+                    layer_text.data(),
+                    layer_text.size(),
+                    "--/%" PRIu32,
+                    snapshot.total_layers);
+
+            } else {
+                strlcpy(
+                    layer_text.data(),
+                    "--/--",
+                    layer_text.size());
+            }
+
+            layer_value.SetText(
+                string_view_utf8::MakeRAM(layer_text.data()));
+
+            layer_value.Invalidate();
         }
 
         const uint32_t elapsed = marlin_vars().print_duration.get();
