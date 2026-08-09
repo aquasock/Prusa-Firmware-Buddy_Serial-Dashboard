@@ -124,7 +124,7 @@ No proprietary host extensions are required.
 
 ---
 
-## Serial Lighting Control
+## Serial Hardware Control
 
 Serial Dashboard extends Buddy's existing `M151` command with native CORE One chamber-light brightness control.
 
@@ -195,6 +195,36 @@ For full serial control:
 Leaving the native automatic lighting features enabled is safe, but Buddy may continue to change lighting according to its normal printer-state logic.
 
 ---
+
+### Chamber fan
+
+CORE One's official Buddy firmware already supports serial control of the chamber fan through `M106 P3`. Serial Dashboard does not modify this behavior.
+
+The chamber fan can be placed under manual serial control using values from `0` to `255`:
+
+```gcode
+M106 P3 S0
+M106 P3 S64
+M106 P3 S128
+M106 P3 S192
+M106 P3 S255
+```
+
+For example, `S128` requests approximately 50% fan output, while `S255` requests full output.
+
+To return the chamber fan to Buddy's native automatic control:
+
+```gcode
+M106 P3 R
+```
+
+Manual PWM control and the return to automatic control have been validated on physical Prusa CORE One hardware.
+
+### Advanced Filtration System
+
+Buddy also contains serial-control support for the Advanced Filtration System fan. This functionality has not been validated by this project because the development printer is not equipped with the filtration system.
+
+For that reason, Advanced Filtration System serial control is currently considered **untested** and is not documented as a supported Serial Dashboard workflow.
 
 ### Layer Progress
 
