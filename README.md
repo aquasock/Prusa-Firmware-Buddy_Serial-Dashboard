@@ -8,6 +8,8 @@ The firmware is developed and tested on a stock **Prusa CORE One** printer.
 
 ---
 
+![Serial Dashboard running on a Prusa CORE One](docs/demo.jpg)
+
 ## Features
 
 * Native serial-printing dashboard
