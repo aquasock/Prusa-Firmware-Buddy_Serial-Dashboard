@@ -1,80 +1,29 @@
 # Prusa-Firmware-Buddy_Serial-Dashboard
 
-A lightweight enhancement to **Prusa Firmware Buddy** that replaces the static serial-printing image with a native dashboard powered entirely by the standard **M117** and **M73** G-code commands.
+A lightweight enhancement to **Prusa Firmware Buddy** that replaces the static serial-printing image with a native dashboard powered by standard G-code commands such as **M117** and **M73**.
 
-The goal of this project is to improve the serial-printing experience while preserving the look, behavior, and design philosophy of the original Prusa interface. The firmware was developed and tested on a stock Prusa CORE One printer.
+The goal of this project is to improve the serial-printing experience while preserving the look, behavior, and design philosophy of the original Prusa interface.
+
+The firmware is developed and tested on a stock **Prusa CORE One** printer.
+
 ---
-
-![Serial Dashboard During Print](docs/images/demo1.jpg)
 
 ## Features
 
 * Native serial-printing dashboard
-* Two-line monospace M117 message display
+* Large two-line monospace M117 message display
 * Standard M73 progress integration
 * Native Buddy progress bar
-* Numeric progress percentage
-* Chamber lighting control through M151
+* Large numeric progress percentage
 * Elapsed print time
 * Remaining print time
-* Preserves the original Prusa header, footer, and control buttons
+* Estimated completion time (ETA)
+* Native chamber-light brightness control through M151
+* Existing Buddy M150 RGB status-bar control compatible with serial operation
+* Preserves the standard Prusa controls and overall interface design
 * Tested on physical hardware
 
 ---
-
-## Serial Lighting Control
-
-Serial Dashboard extends the existing Buddy `M151` command with native CORE One chamber-light brightness control.
-
-### Chamber light
-
-```gcode
-M151 W0
-M151 W64
-M151 W128
-M151 W255
-```
-
-`W` accepts values from `0` to `255` and sets Buddy's native maximum chamber-light brightness.
-
-The setting is stored through the printer's existing configuration system and remains synchronized with the printer UI.
-
-For predictable external control, use:
-
-* **Chamber Lights:** On
-* **Chamber Dimming:** Never
-
-With automatic chamber dimming enabled, `M151 W...` still updates the stored maximum brightness, but the currently visible brightness may remain at the configured dimmed level until Buddy returns to its active lighting state.
-
-### RGB status bar
-
-CORE One's official Buddy firmware already supports RGB status-bar control with `M150`. Serial Dashboard does not modify this behavior.
-
-For deterministic serial control, set:
-
-* **RGB Status Bar:** Off
-
-Then commands such as:
-
-```gcode
-M150 A0 R255 G0 B0
-```
-
-set a solid red status bar.
-
-```gcode
-M150 A0 R0 G255 B0
-```
-
-set a solid green status bar.
-
-```gcode
-M150 A1 R0 G255 B255 P2000
-```
-
-create a pulsing cyan animation with a 2000 ms period.
-
-When **RGB Status Bar** is enabled in the printer UI, Buddy's native printer-state lighting may replace custom M150 colors or animations.
 
 ## Compatibility
 
@@ -90,13 +39,14 @@ When **RGB Status Bar** is enabled in the printer UI, Buddy's native printer-sta
 
 * OctoPrint
 
-### Supported G-code
+### Relevant G-code
 
-* M117
-* M73
-* M151
+* `M117` — dashboard status messages
+* `M73` — print progress and remaining-time updates
+* `M151 W0-255` — chamber-light maximum brightness
+* `M150` — existing Buddy RGB status-bar control
 
-The implementation intentionally follows the standard behavior expected by common host software.
+The dashboard intentionally uses standard or existing Buddy G-code interfaces wherever possible to maintain compatibility with common host software.
 
 ---
 
@@ -106,61 +56,64 @@ This project uses the standard Prusa Firmware Buddy build system.
 
 Clone this repository and follow the normal Prusa Firmware Buddy build procedure. No additional build steps are required.
 
+For the CORE One release build:
+
+```bash
+python3 utils/build.py --preset coreone --build-type release
+```
+
 ---
 
 ## Installation
 
 1. Build the firmware.
-2. Flash the printer.
-3. Start a serial print from a supported host.
+2. Flash the generated firmware to the printer.
+3. Start a serial print from a supported host such as OctoPrint.
 
 ---
 
 ## Dashboard Layout
 
-The dashboard occupies only the space previously used by the stock serial-printing image.
+The dashboard uses the area normally occupied by the stock serial-printing content while retaining the standard Prusa controls.
 
-```
+```text
 +--------------------------------------------+
-
-M117 Status Message
-(two-line monospace display)
-
-              42%
-
-█████████████████████░░░░░░░░
-
-Elapsed            Remaining
-01:23              02:41
-
+|         Serial Dashboard v0.3.1            |
+|                                            |
+|  M117 STATUS MESSAGE                       |
+|  SECOND LINE OF MESSAGE                    |
+|                                            |
+|                         Remaining  02:41    |
+|  Elapsed 01:23    42%   ETA        3:52 PM |
+|                                            |
+|  ███████████████████████░░░░░░░░░░░░      |
+|                                            |
+|           [ PAUSE ]    [ STOP ]            |
 +--------------------------------------------+
 ```
 
-The original Prusa header, footer, and control buttons remain unchanged.
+The exact appearance depends on the printer's native Buddy UI, but the dashboard is designed to look and behave like part of the existing interface rather than a separate application.
 
 ---
 
 ## How It Works
 
-```
-Host (OctoPrint)
-
-      │
-
-M117 and M73
-
-      │
-
-Prusa Firmware Buddy
-
-      │
-
-Serial Dashboard
+```text
+Host (for example, OctoPrint)
+              │
+              │
+         M117 / M73
+              │
+              ▼
+    Prusa Firmware Buddy
+              │
+              ▼
+       Serial Dashboard
 ```
 
 The dashboard combines:
 
-* standard M117 messages
+* standard M117 status messages
 * standard M73 progress updates
 * existing Buddy progress widgets
 * existing Buddy print-time calculations
@@ -169,14 +122,89 @@ No proprietary host extensions are required.
 
 ---
 
+## Serial Lighting Control
+
+Serial Dashboard extends Buddy's existing `M151` command with native CORE One chamber-light brightness control.
+
+### Chamber Lights
+
+```gcode
+M151 W0
+M151 W64
+M151 W128
+M151 W255
+```
+
+`W` accepts values from `0` to `255` and sets Buddy's native maximum chamber-light brightness.
+
+The value is stored through the printer's existing configuration system, remains synchronized with the printer UI, and persists across reboots.
+
+For deterministic external brightness control, the recommended printer settings are:
+
+* **Chamber Lights:** On
+* **Chamber Dimming:** Never
+
+With automatic chamber dimming enabled, `M151 W...` still updates the stored maximum brightness. However, while Buddy is in its dimmed lighting state, the currently visible brightness is controlled by the separate native dimmed-brightness setting. The new maximum brightness becomes visible when Buddy returns to its active lighting state.
+
+`M151 W0` does not force Buddy's lighting state to Off. It sets the native maximum brightness to zero. Likewise, `M151 W255` sets maximum brightness without forcing the lighting state On. Buddy remains responsible for its normal lighting state logic.
+
+### RGB Status Bar
+
+Official Buddy firmware already supports RGB status-bar control through `M150`. **Serial Dashboard does not modify this functionality.**
+
+For deterministic serial control of the RGB status bar, set:
+
+* **RGB Status Bar:** Off
+
+With Buddy's automatic RGB status-bar control disabled, M150 can be used as the external controller.
+
+Examples:
+
+```gcode
+; Solid red
+M150 A0 R255 G0 B0
+
+; Solid green
+M150 A0 R0 G255 B0
+
+; Solid blue
+M150 A0 R0 G0 B255
+
+; Solid white
+M150 A0 R255 G255 B255
+
+; Pulsing cyan with a 2000 ms period
+M150 A1 R0 G255 B255 P2000
+```
+
+Custom M150 colors and animations have been tested on the CORE One and remain active when **RGB Status Bar** is disabled.
+
+When **RGB Status Bar** is enabled, Buddy's native printer-state lighting remains active and may replace externally supplied M150 colors or animations.
+
+### Serial Lighting Philosophy
+
+For predictable external lighting control, only one controller should own a lighting function at a time.
+
+For full serial control:
+
+* Set **Chamber Dimming** to **Never** when controlling chamber brightness with M151.
+* Set **RGB Status Bar** to **Off** when controlling the RGB status bar with M150.
+
+Leaving the native automatic lighting features enabled is safe, but Buddy may continue to change lighting according to its normal printer-state logic.
+
+---
+
 ## Testing
 
 Every release is validated using:
 
-* clean build
-* firmware flash
-* physical printer testing
-* the regression G-code in `examples/serial_dashboard_regression.gcode`
+* a release build
+* firmware flashing on physical hardware
+* serial printing through OctoPrint
+* a release regression G-code test
+* visual verification of dashboard behavior and relevant firmware features
+
+Regression tests use M117 messages to identify the test currently being performed on the printer display.
 
 ---
 
@@ -184,15 +212,17 @@ Every release is validated using:
 
 Current limitations include:
 
-* ASCII-only M117 renderer
-* Two-line M117 display
+* M117 text is rendered using the generated Serial Dashboard font set
+* M117 messages are limited to two display lines
 * USB printing continues to use the standard Buddy printing screen
+* `M151 W` controls the native maximum chamber-light brightness only; Buddy's separate dimmed-brightness setting remains under native firmware control
+* Deterministic M150 RGB control requires the native **RGB Status Bar** feature to be disabled
 
-These limitations are intentional for the initial release and help preserve compatibility with existing host software.
+These limitations are intentional where possible to preserve compatibility with Buddy's existing behavior and common host software.
 
 ---
 
-## AI-assisted Development
+## AI-Assisted Development
 
 Development of this project has been assisted by OpenAI ChatGPT for architecture discussions, implementation ideas, debugging, documentation, and code review.
 
@@ -208,8 +238,9 @@ Please refer to the upstream project for licensing information.
 
 The bundled Hack font is distributed under its own license:
 
-
+```text
 utils/m117/LICENSE-Hack.md
+```
 
 ---
 
