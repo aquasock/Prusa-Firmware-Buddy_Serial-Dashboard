@@ -14,12 +14,67 @@ The goal of this project is to improve the serial-printing experience while pres
 * Standard M73 progress integration
 * Native Buddy progress bar
 * Numeric progress percentage
+* Chamber lighting control through M151
 * Elapsed print time
 * Remaining print time
 * Preserves the original Prusa header, footer, and control buttons
 * Tested on physical hardware
 
 ---
+
+## Serial Lighting Control
+
+Serial Dashboard extends the existing Buddy `M151` command with native CORE One chamber-light brightness control.
+
+### Chamber light
+
+```gcode
+M151 W0
+M151 W64
+M151 W128
+M151 W255
+```
+
+`W` accepts values from `0` to `255` and sets Buddy's native maximum chamber-light brightness.
+
+The setting is stored through the printer's existing configuration system and remains synchronized with the printer UI.
+
+For predictable external control, use:
+
+* **Chamber Lights:** On
+* **Chamber Dimming:** Never
+
+With automatic chamber dimming enabled, `M151 W...` still updates the stored maximum brightness, but the currently visible brightness may remain at the configured dimmed level until Buddy returns to its active lighting state.
+
+### RGB status bar
+
+CORE One's official Buddy firmware already supports RGB status-bar control with `M150`. Serial Dashboard does not modify this behavior.
+
+For deterministic serial control, set:
+
+* **RGB Status Bar:** Off
+
+Then commands such as:
+
+```gcode
+M150 A0 R255 G0 B0
+```
+
+set a solid red status bar.
+
+```gcode
+M150 A0 R0 G255 B0
+```
+
+set a solid green status bar.
+
+```gcode
+M150 A1 R0 G255 B255 P2000
+```
+
+create a pulsing cyan animation with a 2000 ms period.
+
+When **RGB Status Bar** is enabled in the printer UI, Buddy's native printer-state lighting may replace custom M150 colors or animations.
 
 ## Compatibility
 
@@ -39,6 +94,7 @@ The goal of this project is to improve the serial-printing experience while pres
 
 * M117
 * M73
+* M151
 
 The implementation intentionally follows the standard behavior expected by common host software.
 

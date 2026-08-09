@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The project follows Semantic Versioning.
 
 ---
+## [0.3.0]
+
+### Added
+
+* Added `M151 W0-255` support for CORE One chamber-light brightness control.
+* `M151 W` updates Buddy's native maximum chamber-light brightness setting and preserves the printer's existing lighting state logic.
+
+### Documentation
+
+* Documented serial control of the chamber lights with `M151`.
+* Documented existing Buddy `M150` RGB status-bar control and recommended printer settings for deterministic serial ownership.
+
+
+
 ## [0.2.1]
 
 ### Fixes
@@ -15,6 +29,8 @@ The project follows Semantic Versioning.
 ### Changed
 
 * Serial-printing screen header now identifies the firmware UI as `Serial Dashboard v0.2.1`.
+
+
 
 ## [0.2.0] - 2026-08-07
 
