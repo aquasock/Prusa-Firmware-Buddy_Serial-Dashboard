@@ -11,9 +11,10 @@
 #include <common/m117_message.hpp>
 #include <array>
 #include <cstdint>
+#include <ctime>
 
 class screen_printing_serial_data_t : public ScreenPrintingModel {
-    static constexpr const char *caption = N_("Serial Dashboard v0.2.1");
+    static constexpr const char *caption = N_("Serial Dashboard v0.3.1");
 
     WindowM117Text m117_text;
     WindowNumbPrintProgress progress_percent;
@@ -25,6 +26,9 @@ class screen_printing_serial_data_t : public ScreenPrintingModel {
     window_text_t remaining_label;
     window_text_t remaining_value;
 
+    window_text_t eta_label;
+    window_text_t eta_value;
+
     std::array<
         char,
         m117_message::buffer_size>
@@ -32,11 +36,13 @@ class screen_printing_serial_data_t : public ScreenPrintingModel {
 
     std::array<char, 24> elapsed_text {};
     std::array<char, 24> remaining_text {};
+    std::array<char, 16> eta_text {};
 
     uint32_t m117_revision = 0;
 
     uint32_t last_elapsed_time = UINT32_MAX;
     uint32_t last_remaining_time = UINT32_MAX;
+    time_t last_print_end_time = marlin_server::TIMESTAMP_INVALID;
 
     int last_tick;
 

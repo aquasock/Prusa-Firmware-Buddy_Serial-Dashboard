@@ -7,6 +7,7 @@
 #include "odometer.hpp"
 #include "config_features.h"
 #include "screen_menu_tune.hpp"
+#include "time_tools.hpp"
 #include <common/m117_message.hpp>
 #include <serial_printing.hpp>
 
@@ -32,7 +33,8 @@ constexpr uint16_t m117_height = 74;
 constexpr uint16_t progress_bar_y_offset = 76;
 constexpr uint16_t progress_bar_height = 8;
 
-// The bottom row contains elapsed time, progress percentage, and remaining time.
+// The bottom area contains elapsed time, progress percentage,
+// remaining time, and estimated completion time.
 constexpr uint16_t status_y_offset = 84;
 constexpr uint16_t status_height = 53;
 
@@ -48,6 +50,11 @@ constexpr uint16_t elapsed_value_width = side_status_width - elapsed_label_width
 
 constexpr uint16_t remaining_label_width = 82;
 constexpr uint16_t remaining_value_width = side_status_width - remaining_label_width;
+
+constexpr uint16_t right_status_row_height = status_height / 2;
+
+constexpr uint16_t eta_label_width = 36;
+constexpr uint16_t eta_value_width = side_status_width - eta_label_width;
 
 static_assert(
     status_y_offset + status_height <= dashboard_height,
@@ -106,7 +113,7 @@ screen_printing_serial_data_t::screen_printing_serial_data_t()
               right_status_x,
               GuiDefaults::RectScreenBody.Top() + status_y_offset,
               remaining_label_width,
-              status_height),
+              right_status_row_height),
           is_multiline::no)
 
     , remaining_value(
@@ -115,9 +122,26 @@ screen_printing_serial_data_t::screen_printing_serial_data_t()
               right_status_x + remaining_label_width,
               GuiDefaults::RectScreenBody.Top() + status_y_offset,
               remaining_value_width,
-              status_height),
+              right_status_row_height),
           is_multiline::no)
 
+    , eta_label(
+          this,
+          Rect16(
+              right_status_x,
+              GuiDefaults::RectScreenBody.Top() + status_y_offset + right_status_row_height,
+              eta_label_width,
+              status_height - right_status_row_height),
+          is_multiline::no)
+
+    , eta_value(
+          this,
+          Rect16(
+              right_status_x + eta_label_width,
+              GuiDefaults::RectScreenBody.Top() + status_y_offset + right_status_row_height,
+              eta_value_width,
+              status_height - right_status_row_height),
+          is_multiline::no)
     , last_tick(0)
     , connection(connection_state_t::connected)
     , last_state(marlin_server::State::Aborted) {
@@ -146,14 +170,23 @@ screen_printing_serial_data_t::screen_printing_serial_data_t()
     remaining_value.set_font(Font::normal);
     remaining_value.SetAlignment(Align_t::Center());
 
+    eta_label.SetText(_("ETA"));
+    eta_label.set_font(Font::small);
+    eta_label.SetAlignment(Align_t::Center());
+
+    eta_value.set_font(Font::small);
+    eta_value.SetAlignment(Align_t::Center());
+
     progress_percent.set_font(Font::large);
     progress_percent.SetAlignment(Align_t::Center());
 
     strlcpy(elapsed_text.data(), "--:--", elapsed_text.size());
     strlcpy(remaining_text.data(), "--:--", remaining_text.size());
+    strlcpy(eta_text.data(), "--:--", eta_text.size());
 
     elapsed_value.SetText(string_view_utf8::MakeRAM(elapsed_text.data()));
     remaining_value.SetText(string_view_utf8::MakeRAM(remaining_text.data()));
+    eta_value.SetText(string_view_utf8::MakeRAM(eta_text.data()));
     SetButtonIconAndLabel(BtnSocket::Right, BtnRes::Disconnect, LabelRes::Stop);
 }
 
@@ -228,6 +261,40 @@ void screen_printing_serial_data_t::windowEvent(window_t *sender, GUI_event_t ev
                 string_view_utf8::MakeRAM(remaining_text.data()));
 
             remaining_value.Invalidate();
+        }
+
+        const time_t print_end_time = marlin_vars().print_end_time.get();
+
+        if (print_end_time != last_print_end_time) {
+            last_print_end_time = print_end_time;
+
+            if (print_end_time != marlin_server::TIMESTAMP_INVALID) {
+                time_t local_end_time = print_end_time
+                    + time_tools::calculate_total_timezone_offset_minutes() * 60;
+
+                struct tm end_tm;
+                localtime_r(&local_end_time, &end_tm);
+
+                const char *format = time_tools::get_time_format() == time_tools::TimeFormat::_24h
+                    ? "%H:%M"
+                    : "%I:%M %p";
+
+                strftime(
+                    eta_text.data(),
+                    eta_text.size(),
+                    format,
+                    &end_tm);
+            } else {
+                strlcpy(
+                    eta_text.data(),
+                    "--:--",
+                    eta_text.size());
+            }
+
+            eta_value.SetText(
+                string_view_utf8::MakeRAM(eta_text.data()));
+
+            eta_value.Invalidate();
         }
     }
 
