@@ -97,14 +97,15 @@ void PrusaGcodeSuite::M150() {
  *
  *#### Usage
  *
- *    M151 [ R | B | G | H | S | V | D | T ]
- *
+ *    M151 [ R | B | G | W | H | S | V | D | T ]
+ * - `W` - White intensity from 0 to 255
  *#### Parameters
  *
  * RGB color space
  * - `R` - Red intensity from 0 to 255
  * - `G` - Green intensity from 0 to 255
  * - `B` - Blue intensity from 0 to 255
+ * - `W` - Maximum white / side-light brightness from 0 to 255
  *
  * HSV color space
  * - `H` - Hue from 0 to 360
@@ -122,12 +123,21 @@ void PrusaGcodeSuite::M150() {
  */
 #if HAS_SIDE_LEDS()
 void PrusaGcodeSuite::M151() {
+    if (parser.seen('W')) {
+        leds::SideStripHandler::instance().set_max_brightness(
+            parser.byteval('W'));
+        return;
+    }
+
     auto color = parse_color();
     if (color) {
         auto color_val = color.value();
         uint32_t duration = parser.ulongval('D', 400);
         uint32_t transition = parser.ulongval('T', 100);
-        leds::SideStripHandler::instance().set_custom_color(color_val, duration, transition);
+        leds::SideStripHandler::instance().set_custom_color(
+            color_val,
+            duration,
+            transition);
     }
 }
 
