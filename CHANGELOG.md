@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The project follows Semantic Versioning.
 
 ---
+## [0.3.1]
+
+### Added
+
+* Added an ETA display beneath Remaining Time on the Serial Dashboard.
+* ETA uses Buddy's existing estimated print-end timestamp.
+* ETA respects the printer's configured timezone and 12/24-hour time format.
+
+### Changed
+
+* Updated the serial-printing header to display `Serial Dashboard v0.3.1`.
+* Updated README documentation and dashboard layout information.
+
+### Validation
+
+* Validated on physical Prusa CORE One hardware using OctoPrint.
+* Completed the release regression covering M117, M73, elapsed time, remaining time, ETA, M151 chamber-light control, and M150 RGB status-bar control.
+
+
+
 ## [0.3.0]
 
 ### Added
